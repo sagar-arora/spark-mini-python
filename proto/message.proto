@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package sparkmini;
+
+
+message RegisterExecutorRequest {
+  string executor_id = 1;
+  int32 cores = 2;
+  int64 memory_mb = 3;
+}
+
+message RegisterExecutorResponse {
+  bool accepted = 1;
+}
+
+message HeartbeatRequest {
+  string executor_id = 1;
+}
+
+message HeartbeatResponse {
+  bool accepted = 1;
+}
+
+message LaunchTaskRequest {
+    string executor_id = 1;
+    string task_id = 2;
+    bytes task_payload = 3; // serialized task payload
+}
+
+message LaunchTaskResponse {
+    bool accepted = 1;
+}
+
+
+message TaskStatusUpdateRequest {
+  string executor_id = 1;
+  int64 task_id = 2;
+  enum Status {
+    RUNNING = 0;
+    FINISHED = 1;
+    FAILED = 2;
+  }
+  Status status = 3;
+  string error_message = 4;
+}
+
+message TaskStatusUpdateResponse {
+  bool ok = 1;
+}
+
+
+
+service DriverService {
+  rpc RegisterExecutor (RegisterExecutorRequest)
+      returns (RegisterExecutorResponse);
+
+  rpc Heartbeat (HeartbeatRequest)
+      returns (HeartbeatResponse);
+
+  rpc LaunchTask (LaunchTaskRequest)
+      returns (LaunchTaskResponse);
+
+  rpc TaskStatusUpdate (TaskStatusUpdateRequest)
+      returns (TaskStatusUpdateResponse);
+}
